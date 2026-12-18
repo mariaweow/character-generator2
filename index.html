@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор персонажей</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔮%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--text:#efe9ff;--muted:#b3a6dd;--gold:#ffd98a;--violet:#9b7bff;--teal:#5eead4;--line:rgba(190,170,255,.25);--glass:rgba(34,20,78,.55)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;min-height:100vh;overflow-x:hidden;
+background:linear-gradient(135deg,#120a2b,#2a1262,#0c2a4a,#3a1458);background-size:300% 300%;animation:bgshift 24s ease-in-out infinite}
+main{max-width:600px;margin:0 auto;position:relative;z-index:1}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+h1{font-size:1.8rem;text-align:center;margin:.3em 0 .1em;color:var(--gold);text-shadow:0 0 18px rgba(255,217,138,.6)}
+.lead{color:var(--muted);text-align:center;margin:0 0 18px}
+.panel,.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(10,0,40,.45),inset 0 0 0 1px rgba(255,255,255,.04)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:4px}
+select,input{font:inherit;color:var(--text);background:rgba(10,5,35,.6);border:1px solid var(--line);border-radius:10px;padding:9px;transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 12px rgba(94,234,212,.45)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;border-radius:10px;padding:10px 16px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+button:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+button.main{border:0;font-weight:700;color:#1b0f3d;background:linear-gradient(100deg,#ffd98a,#ff9de2,#9b7bff,#5eead4,#ffd98a);background-size:300% 100%;animation:shimmer 5s linear infinite;box-shadow:0 0 18px rgba(255,157,226,.5)}
+button.main:hover{box-shadow:0 0 28px rgba(255,217,138,.9)}
+.err{color:#ff9aa8;min-height:1.2em;margin:8px 0 0}
+.card{animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avatar{width:190px;height:209px;flex:none;margin:0 auto}
+.bob{animation:float 4s ease-in-out infinite}
+.glow{transform-box:fill-box;transform-origin:center;animation:pulse 3.5s ease-in-out infinite}
+.stars path{animation:twinkle 2.4s ease-in-out infinite}.stars path:nth-child(2){animation-delay:.8s}.stars path:nth-child(3){animation-delay:1.5s}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.halo{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.who{flex:1;min-width:200px}
+.who h2{font-size:1.7rem;color:var(--gold);text-shadow:0 0 14px rgba(255,217,138,.45)}
+.sub{color:var(--muted);margin:2px 0 10px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.meta div{display:flex;flex-direction:column}.k{font-size:.75rem;color:var(--muted)}.v{font-weight:600}
+.card h3{font-size:1.05rem;margin:16px 0 6px;color:var(--teal)}
+.look{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0}
+.look div{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:108px 1fr 70px;align-items:center;gap:8px;margin:6px 0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:9px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--violet),var(--teal));box-shadow:0 0 10px var(--teal);transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.3,1) both}
+.card ul{margin:0;padding-left:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:6px 12px;font-size:.85rem;border-radius:99px}
+.spark{position:fixed;bottom:-12px;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px 2px rgba(255,233,168,.7);opacity:0;animation:drift linear infinite;z-index:0;pointer-events:none}
+@keyframes bgshift{50%{background-position:100% 100%}}
+@keyframes shimmer{to{background-position:-300% 0}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes pulse{50%{opacity:.55;transform:scale(1.07)}}
+@keyframes twinkle{50%{opacity:.15}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes drift{0%{transform:translateY(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) translateX(30px);opacity:0}}
+@media (max-width:460px){.form,.meta,.look{grid-template-columns:1fr}.row{grid-template-columns:104px 1fr 62px}.who{text-align:center}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>🔮 Генератор персонажей</h1>
+<p class="lead">Призовите героя для фэнтезийной ролевой игры в духе Pathfinder</p>
+<section class="panel">
+<div class="form">
+<label>Раса<select id="race"></select></label>
+<label>Класс<select id="cls"></select></label>
+<label>Уровень (1–20)<input id="level" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+<label>Зерно (необязательно)<input id="seed" type="text" inputmode="numeric" placeholder="пусто = случайное"></label>
+</div>
+<div class="btns"><button id="go" class="main">✨ Сгенерировать</button></div>
+<p class="err" id="err" role="alert"></p>
+</section>
+<section class="card" id="card" hidden></section>
+<div class="btns" id="actions" hidden style="margin:-4px 0 14px"><button id="copy">Копировать JSON</button><button id="dl">Скачать JSON</button></div>
+<section id="histwrap" hidden><p class="lead" style="margin-bottom:6px">Недавние герои</p><div class="chips" id="hist" style="justify-content:center"></div></section>
+</main>
+<script>
+const STATS = ["Сила", "Ловкость", "Телосложение", "Интеллект", "Мудрость", "Харизма"];
+const RACES = {
+  "Человек": { bonus: { "Сила": 1, "Харизма": 1 }, speed: 30, names: [["Ален", "Бор", "Кай", "Мар", "Тор"], ["дер", "мир", "ран", "вин", "лас"]] },
+  "Эльф": { bonus: { "Ловкость": 2, "Интеллект": 1 }, speed: 30, names: [["Ли", "Эла", "Фа", "Сил", "Ири"], ["ориэль", "андил", "эния", "ведрин", "лориэн"]] },
+  "Дварф": { bonus: { "Телосложение": 2, "Мудрость": 1 }, speed: 20, names: [["Бал", "Дрог", "Торг", "Гимли", "Кор"], ["ин", "ар", "грим", "бур", "дан"]] },
+  "Полурослик": { bonus: { "Ловкость": 2, "Харизма": 1 }, speed: 20, names: [["Пип", "Мер", "Роз", "Сэм", "Бил"], ["ли", "бо", "вис", "то", "ни"]] },
+  "Орк": { bonus: { "Сила": 2, "Телосложение": 1 }, speed: 30, names: [["Грош", "Ур", "Мог", "Шаг", "Ург"], ["нак", "дош", "рук", "баш", "зог"]] }
+};
+const CLASSES = {
+  "Воин": { die: 10, priority: ["Сила", "Телосложение", "Ловкость", "Мудрость", "Харизма", "Интеллект"], gear: ["Длинный меч", "Кольчуга", "Щит", "Арбалет"] },
+  "Маг": { die: 6, priority: ["Интеллект", "Ловкость", "Телосложение", "Мудрость", "Харизма", "Сила"], gear: ["Боевой посох", "Книга заклинаний", "Мешочек с компонентами"] },
+  "Плут": { die: 8, priority: ["Ловкость", "Интеллект", "Харизма", "Телосложение", "Мудрость", "Сила"], gear: ["Короткий меч", "Кинжалы (3 шт.)", "Воровские инструменты", "Кожаный доспех"] },
+  "Жрец": { die: 8, priority: ["Мудрость", "Телосложение", "Харизма", "Сила", "Ловкость", "Интеллект"], gear: ["Булава", "Священный символ", "Кольчужная рубаха"] },
+  "Следопыт": { die: 10, priority: ["Ловкость", "Мудрость", "Телосложение", "Сила", "Интеллект", "Харизма"], gear: ["Длинный лук", "Колчан со стрелами", "Охотничий нож", "Кожаный доспех"] },
+  "Бард": { die: 8, priority: ["Харизма", "Ловкость", "Телосложение", "Интеллект", "Мудрость", "Сила"], gear: ["Рапира", "Лютня", "Костюм артиста"] }
+};
+const ALIGNMENTS = ["Законно-добрый", "Нейтрально-добрый", "Хаотично-добрый", "Законно-нейтральный", "Истинно нейтральный", "Хаотично-нейтральный", "Законно-злой", "Нейтрально-злой", "Хаотично-злой"];
+const BACKGROUNDS = ["Бывший солдат", "Беглый ученик мага", "Потомок разорённого рода", "Странствующий торговец", "Сирота из портового города", "Отшельник из горного монастыря", "Охотник из пограничного леса"];
+
+const modifier = s => Math.floor((s - 10) / 2);
+const fmtMod = m => (m >= 0 ? "+" : "−") + Math.abs(m);
+
+function makeRng(seed) {            // mulberry32: повторяемый генератор по зерну
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const randInt = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
+
+function roll4d6DropLowest(rng) {
+  const d = [0, 0, 0, 0].map(() => randInt(rng, 1, 6)).sort((x, y) => x - y);
+  return d[1] + d[2] + d[3];
+}
+
+
+const HAIR = [["чёрные", "#1c1a1f"], ["каштановые", "#5a3a22"], ["русые", "#a88458"], ["рыжие", "#b5471f"], ["серебристые", "#cfd3dc"], ["белые", "#f1efe8"], ["синие", "#3b5bdb"]];
+const EYES = [["карие", "#6b3f1d"], ["зелёные", "#2f9e5b"], ["голубые", "#3b8bd9"], ["серые", "#8a94a3"], ["янтарные", "#d9942a"], ["фиолетовые", "#8e4bd6"]];
+const SKINS = { "Человек": ["#f0c9a4", "#d9a577", "#a06a44"], "Эльф": ["#f5dcc4", "#e8c9a8"], "Дварф": ["#e0b08a", "#c98f66"], "Полурослик": ["#f0c9a4", "#e2b48a"], "Орк": ["#7fae5a", "#6c9a4b"] };
+const HEIGHTS = { "Человек": [160, 190], "Эльф": [165, 195], "Дварф": [125, 145], "Полурослик": [90, 110], "Орк": [180, 210] };
+const BUILDS = { "Воин": "крепкое, мускулистое", "Маг": "худощавое", "Плут": "гибкое, поджарое", "Жрец": "ровное, с прямой осанкой", "Следопыт": "жилистое, выносливое", "Бард": "стройное, подвижное" };
+const MARKS = ["шрам над бровью", "татуировка на предплечье", "серьга в ухе", "родимое пятно на щеке", "седая прядь", "обожжённая ладонь", "россыпь веснушек", "светящийся символ на запястье"];
+function look(rng, race, cls) {
+  const h = pick(rng, HAIR), e = pick(rng, EYES), [lo, hi] = HEIGHTS[race];
+  return { height: randInt(rng, lo, hi), build: BUILDS[cls], hair: h[0], hair_color: h[1], eyes: e[0], eye_color: e[1], skin: pick(rng, SKINS[race]), mark: pick(rng, MARKS) };
+}
+
+function generate(race, cls, level, rng) {
+  if (race && !RACES[race]) throw new Error("Неизвестная раса: " + race);
+  if (cls && !CLASSES[cls]) throw new Error("Неизвестный класс: " + cls);
+  if (!Number.isInteger(level) || level < 1 || level > 20) throw new Error("Уровень должен быть от 1 до 20");
+  race = race || pick(rng, Object.keys(RACES));
+  cls = cls || pick(rng, Object.keys(CLASSES));
+  const info = CLASSES[cls];
+  const rolls = STATS.map(() => roll4d6DropLowest(rng)).sort((x, y) => y - x);
+  const stats = {};
+  info.priority.forEach((s, i) => { stats[s] = rolls[i]; });
+  for (const [s, b] of Object.entries(RACES[race].bonus)) stats[s] += b;
+  const con = modifier(stats["Телосложение"]);
+  let hp = Math.max(1, info.die + con);
+  for (let i = 1; i < level; i++) hp += Math.max(1, randInt(rng, 1, info.die) + con);
+  const [a, b] = RACES[race].names;
+  return { name: pick(rng, a) + pick(rng, b), race, char_class: cls, level,
+    alignment: pick(rng, ALIGNMENTS), background: pick(rng, BACKGROUNDS),
+    stats, hp, speed: RACES[race].speed, gear: [...info.gear], appearance: look(rng, race, cls) };
+}
+const $ = id => document.getElementById(id);
+const history = [];
+function fill(sel, items) {
+  const any = document.createElement("option"); any.value = ""; any.textContent = "Случайно"; sel.appendChild(any);
+  items.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); });
+}
+fill($("race"), Object.keys(RACES)); fill($("cls"), Object.keys(CLASSES));
+for (let i = 0; i < 22; i++) {            // волшебные искры на фоне
+  const p = document.createElement("span"); p.className = "spark";
+  p.style.left = Math.random() * 100 + "vw"; p.style.animationDuration = 7 + Math.random() * 9 + "s"; p.style.animationDelay = -Math.random() * 12 + "s";
+  document.body.appendChild(p);
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+const CLS_COL = { "Воин": "#c4435a", "Маг": "#6f5df0", "Плут": "#5a5a78", "Жрец": "#e6bf55", "Следопыт": "#35a46b", "Бард": "#e0509a" };
+const BACK = { "Плут": '<path d="M38 150C26 70 56 26 100 26s74 44 62 124z" fill="#3a3a4c"/>' };
+const TOP = {
+  "Маг": '<path d="M38 74c10-4 28-8 62-8s52 4 62 8c-8 8-36 10-62 10s-54-2-62-10z" fill="#2c2380"/><path d="M62 72C70 40 88 10 100 6c12 4 30 34 38 66z" fill="#3b2f9e"/><path d="M62 68h76v7H62z" fill="#e6bf55"/>',
+  "Воин": '<path d="M54 76c10-30 30-40 46-40s36 10 46 40c-12-8-30-12-46-12s-34 4-46 12z" fill="#aab2c0"/><rect x="96" y="40" width="8" height="26" fill="#8892a3"/>',
+  "Жрец": '<ellipse class="halo" cx="100" cy="26" rx="30" ry="8" fill="none" stroke="#ffe08a" stroke-width="4"/>',
+  "Следопыт": '<path d="M54 80c20-14 72-14 92 0" stroke="#35a46b" stroke-width="7" fill="none"/><path d="M142 78l14-30-4 32z" fill="#e8d9a8"/>',
+  "Бард": '<path d="M50 70c0-24 30-34 56-28s40 16 44 28z" fill="#e0509a"/><path d="M130 50c20-26 36-18 30-6-10 4-18 8-24 18z" fill="#ffd36e"/>'
+};
+function avatar(ch) {
+  const a = ch.appearance, c = CLS_COL[ch.char_class], r = ch.race, k = ch.char_class;
+  const long = ["Маг", "Бард", "Жрец"].includes(k) || r === "Эльф";
+  const ears = r === "Эльф"
+    ? `<path d="M54 92L26 76l20 34z" fill="${a.skin}"/><path d="M146 92l28-16-20 34z" fill="${a.skin}"/>`
+    : `<circle cx="52" cy="98" r="8" fill="${a.skin}"/><circle cx="148" cy="98" r="8" fill="${a.skin}"/>`;
+  const beard = r === "Дварф" ? `<path d="M56 112c0 50 22 62 44 62s44-12 44-62c-10 14-28 22-44 22s-34-8-44-22z" fill="${a.hair_color}"/>` : "";
+  const tusks = r === "Орк" ? '<path d="M89 131l-3 12 8-8zM111 131l3 12-8-8z" fill="#f6f1e0"/>' : "";
+  const freckles = r === "Полурослик" || a.mark.includes("веснушки") ? '<g fill="rgba(120,60,20,.4)"><circle cx="74" cy="116" r="1.7"/><circle cx="82" cy="119" r="1.7"/><circle cx="118" cy="119" r="1.7"/><circle cx="126" cy="116" r="1.7"/></g>' : "";
+  return `<svg class="avatar" viewBox="0 0 200 220" role="img" aria-label="Портрет персонажа">
+<defs><radialGradient id="g" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+<circle class="glow" cx="100" cy="105" r="96" fill="url(#g)"/>
+<g class="stars" fill="#ffe9a8"><path d="M30 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M165 55l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/><path d="M172 150l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g>
+<g class="bob">${BACK[k] || ""}
+<path d="M30 220c0-44 30-62 70-62s70 18 70 62z" fill="${c}"/><path d="M80 160l20 26 20-26z" fill="rgba(0,0,0,.25)"/>
+<rect x="88" y="130" width="24" height="34" rx="8" fill="${a.skin}"/>
+<ellipse cx="100" cy="92" rx="52" ry="58" fill="${a.hair_color}"/>${long ? `<path d="M48 90c-8 50 2 84 14 88h76c12-4 22-38 14-88z" fill="${a.hair_color}"/>` : ""}
+${ears}<ellipse cx="100" cy="96" rx="48" ry="54" fill="${a.skin}"/>
+<path d="M52 90c0-42 30-54 48-54s48 12 48 54c-14-20-34-26-48-26S66 70 52 90z" fill="${a.hair_color}"/>
+<path d="M70 86q10-6 20 0M110 86q10-6 20 0" stroke="${a.hair_color}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<g class="eyes"><ellipse cx="80" cy="100" rx="8" ry="9" fill="#fff"/><ellipse cx="120" cy="100" rx="8" ry="9" fill="#fff"/><circle cx="80" cy="101" r="5" fill="${a.eye_color}"/><circle cx="120" cy="101" r="5" fill="${a.eye_color}"/><circle cx="82" cy="98.5" r="1.8" fill="#fff"/><circle cx="122" cy="98.5" r="1.8" fill="#fff"/></g>
+<path d="M100 104q-5 14 2 16" stroke="rgba(0,0,0,.25)" fill="none" stroke-width="2.5" stroke-linecap="round"/>${freckles}${beard}
+<path d="M88 130q12 9 24 0" stroke="#7a2e2e" stroke-width="3" fill="none" stroke-linecap="round"/>${tusks}${TOP[k] || ""}</g></svg>`;
+}
+
+function show(ch, seed) {
+  const card = $("card"); card.replaceChildren();
+  const top = el("div", "top"); top.insertAdjacentHTML("beforeend", avatar(ch));   // SVG из наших констант, без пользовательского текста
+  const who = el("div", "who");
+  who.appendChild(el("h2", "", ch.name));
+  who.appendChild(el("p", "sub", `${ch.race}, ${ch.char_class} ${ch.level}-го уровня`));
+  const meta = el("div", "meta");
+  [["Мировоззрение", ch.alignment], ["Предыстория", ch.background], ["Здоровье", ch.hp], ["Скорость", ch.speed + " фт."], ["Зерно", seed]].forEach(([k, v]) => {
+    const d = el("div"); d.appendChild(el("span", "k", k)); d.appendChild(el("span", "v", String(v))); meta.appendChild(d);
+  });
+  who.appendChild(meta); top.appendChild(who); card.appendChild(top);
+  card.appendChild(el("h3", "", "Внешность"));
+  const a = ch.appearance, look = el("div", "look");
+  [["Рост", a.height + " см"], ["Телосложение", a.build], ["Волосы", a.hair], ["Глаза", a.eyes], ["Особая примета", a.mark]].forEach(([k, v]) => {
+    const d = el("div"); d.appendChild(el("span", "k", k)); d.appendChild(el("span", "v", v)); look.appendChild(d);
+  });
+  card.appendChild(look);
+  card.appendChild(el("h3", "", "Характеристики"));
+  STATS.forEach((s, i) => {
+    const v = ch.stats[s], row = el("div", "row");
+    row.appendChild(el("span", "lbl", s));
+    const bar = el("div", "bar"), f = el("i"); f.style.width = Math.min(100, v / 20 * 100) + "%"; f.style.animationDelay = i * 0.08 + "s"; bar.appendChild(f);
+    row.appendChild(bar); row.appendChild(el("span", "num", `${v} (${fmtMod(modifier(v))})`)); card.appendChild(row);
+  });
+  card.appendChild(el("h3", "", "Снаряжение"));
+  const ul = el("ul"); ch.gear.forEach(g => ul.appendChild(el("li", "", g))); card.appendChild(ul);
+  card.hidden = false; $("actions").hidden = false; $("err").textContent = "";
+  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";   // повтор анимации появления
+}
+
+let current = null;
+function run() {
+  try {
+    const level = parseInt($("level").value, 10);
+    const raw = $("seed").value.trim();
+    const seed = raw === "" ? Math.floor(Math.random() * 1e9) : parseInt(raw, 10);
+    if (Number.isNaN(seed)) throw new Error("Зерно должно быть целым числом");
+    const ch = generate($("race").value, $("cls").value, level, makeRng(seed));
+    current = { ch, seed };
+    history.unshift(current); if (history.length > 8) history.pop();
+    show(ch, seed); renderHistory();
+  } catch (e) { $("err").textContent = e.message; }
+}
+function renderHistory() {
+  const box = $("hist"); box.replaceChildren();
+  history.forEach(h => { const b = el("button", "chip", `${h.ch.name} · ${h.ch.char_class} ${h.ch.level}`); b.onclick = () => { current = h; show(h.ch, h.seed); }; box.appendChild(b); });
+  $("histwrap").hidden = history.length === 0;
+}
+const json = () => JSON.stringify(current.ch, null, 2);
+$("go").onclick = run;
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(json()); $("copy").textContent = "Скопировано ✓"; } catch { $("copy").textContent = "Не вышло"; } setTimeout(() => $("copy").textContent = "Копировать JSON", 1500); };
+$("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json()], { type: "application/json" })); a.download = current.ch.name + ".json"; a.click(); URL.revokeObjectURL(a.href); };
+run();
+</script>
+</body>
+</html>
